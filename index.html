@@ -1,0 +1,535 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Protótipo MVP — Plataforma de Gestão de Demandas Comunitárias</title>
+  <style>
+    :root {
+      --bg-page: #E2E8F0;
+      --bg-screen: #F8FAFC;
+      --bg-card: #FFFFFF;
+      --text-primary: #0F172A;
+      --text-secondary: #334155;
+      --brand-primary: #1E40AF;
+      --brand-primary-hover: #1E3A8A;
+      --brand-text: #FFFFFF;
+      --border-subtle: #CBD5E1;
+      --focus-ring: #F59E0B;
+
+      /* Status com alto contraste + texto + símbolo */
+      --status-pending-bg: #FEF3C7;
+      --status-pending-fg: #78350F;
+      --status-pending-border: #D97706;
+
+      --status-progress-bg: #DBEAFE;
+      --status-progress-fg: #1E3A8A;
+      --status-progress-border: #2563EB;
+
+      --status-done-bg: #DCFCE7;
+      --status-done-fg: #14532D;
+      --status-done-border: #16A34A;
+
+      --alert-ok-bg: #ECFDF5;
+      --alert-ok-fg: #064E3B;
+      --alert-ok-border: #059669;
+
+      --alert-err-bg: #FEF2F2;
+      --alert-err-fg: #7F1D1D;
+      --alert-err-border: #DC2626;
+    }
+
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+      font-size: 16px;
+      line-height: 1.5;
+      color: var(--text-primary);
+      background: var(--bg-page);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 48px;
+    }
+
+    /* Contêiner de cada tela em dimensão mobile (390px) */
+    .phone-frame {
+      width: 100%;
+      max-width: 390px;
+      background: var(--bg-screen);
+      border: 2px solid #94A3B8;
+      border-radius: 20px;
+      overflow: hidden;
+      box-shadow: 0 12px 28px rgba(15, 23, 42, 0.14);
+    }
+
+    .screen-tag {
+      background: #0F172A;
+      color: #F8FAFC;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 0.04em;
+      padding: 6px 16px;
+      text-transform: uppercase;
+    }
+
+    .app-header {
+      background: var(--brand-primary);
+      color: var(--brand-text);
+      padding: 14px 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .app-header h1,
+    .app-header h2 {
+      margin: 0;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .header-left {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .btn {
+      min-height: 44px;
+      min-width: 44px;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 15px;
+      font-weight: 700;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      text-decoration: none;
+      border: 2px solid transparent;
+    }
+
+    .btn:focus-visible,
+    input:focus-visible,
+    select:focus-visible,
+    textarea:focus-visible {
+      outline: 3px solid var(--focus-ring);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--brand-primary);
+      color: var(--brand-text);
+      border-color: var(--brand-primary);
+      width: 100%;
+    }
+
+    .btn-primary:hover {
+      background: var(--brand-primary-hover);
+    }
+
+    .btn-secondary {
+      background: #FFFFFF;
+      color: var(--text-primary);
+      border-color: #475569;
+      width: 100%;
+    }
+
+    .btn-header {
+      background: #FFFFFF;
+      color: var(--brand-primary);
+      border-color: #FFFFFF;
+      padding: 8px 12px;
+      font-size: 14px;
+      white-space: nowrap;
+    }
+
+    .btn-back {
+      background: rgba(255, 255, 255, 0.16);
+      color: #FFFFFF;
+      border: 1.5px solid #FFFFFF;
+      padding: 8px 10px;
+      font-size: 14px;
+    }
+
+    .screen-body {
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+
+    .filters-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    label {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .req-mark {
+      color: #B91C1C;
+      font-weight: 800;
+    }
+
+    input[type="text"],
+    select,
+    textarea {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      font-size: 15px;
+      font-family: inherit;
+      color: var(--text-primary);
+      background: #FFFFFF;
+      border: 2px solid #475569;
+      border-radius: 8px;
+    }
+
+    textarea {
+      min-height: 84px;
+      resize: vertical;
+    }
+
+    .hint-text {
+      font-size: 13px;
+      color: var(--text-secondary);
+      margin: 0;
+    }
+
+    .demand-card {
+      background: var(--bg-card);
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .demand-title {
+      margin: 0;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .demand-meta {
+      margin: 0;
+      font-size: 13px;
+      color: var(--text-secondary);
+    }
+
+    .card-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-top: 4px;
+      flex-wrap: wrap;
+    }
+
+    .category-chip {
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-primary);
+      background: #F1F5F9;
+      border: 1px solid #94A3B8;
+      padding: 3px 8px;
+      border-radius: 6px;
+    }
+
+    .status-badge {
+      font-size: 13px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      border: 1.5px solid transparent;
+    }
+
+    .st-pending {
+      background: var(--status-pending-bg);
+      color: var(--status-pending-fg);
+      border-color: var(--status-pending-border);
+    }
+
+    .st-progress {
+      background: var(--status-progress-bg);
+      color: var(--status-progress-fg);
+      border-color: var(--status-progress-border);
+    }
+
+    .st-done {
+      background: var(--status-done-bg);
+      color: var(--status-done-fg);
+      border-color: var(--status-done-border);
+    }
+
+    .admin-box {
+      background: #F1F5F9;
+      border: 2px dashed #475569;
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .admin-box-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .alert-box {
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      border-left: 5px solid;
+    }
+
+    .alert-ok {
+      background: var(--alert-ok-bg);
+      color: var(--alert-ok-fg);
+      border-color: var(--alert-ok-border);
+    }
+
+    .alert-err {
+      background: var(--alert-err-bg);
+      color: var(--alert-err-fg);
+      border-color: var(--alert-err-border);
+    }
+
+    .alert-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .alert-desc {
+      margin: 0;
+      font-size: 14px;
+    }
+
+    .summary-strip {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+      text-align: center;
+    }
+
+    .summary-item {
+      background: #FFFFFF;
+      border: 1.5px solid var(--border-subtle);
+      border-radius: 8px;
+      padding: 8px 6px;
+    }
+
+    .summary-num {
+      display: block;
+      font-size: 18px;
+      font-weight: 800;
+      line-height: 1.2;
+    }
+
+    .summary-lbl {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-secondary);
+    }
+  </style>
+</head>
+<body>
+
+  <!-- TELA 1: ENTRADA PRINCIPAL / CONSULTA COMUNITÁRIA -->
+  <section class="phone-frame" aria-label="Tela 1 - Consulta Comunitária">
+    <div class="screen-tag">Tela 1 • Entrada Principal e Consulta</div>
+    <header class="app-header">
+      <h1>Demandas do Bairro</h1>
+      <button type="button" class="btn btn-header">Entrar (Líder)</button>
+    </header>
+    <div class="screen-body">
+      <button type="button" class="btn btn-primary">+ Registrar Nova Demanda</button>
+
+      <div class="filters-grid">
+        <div class="field-group">
+          <label for="filtro-cat">Categoria</label>
+          <select id="filtro-cat">
+            <option selected>Todas</option>
+            <option>Iluminação</option>
+            <option>Resíduos</option>
+            <option>Vias / Buracos</option>
+          </select>
+        </div>
+        <div class="field-group">
+          <label for="filtro-st">Status</label>
+          <select id="filtro-st">
+            <option selected>Todos</option>
+            <option>Pendente</option>
+            <option>Em Análise</option>
+            <option>Concluído</option>
+          </select>
+        </div>
+      </div>
+
+      <article class="demand-card">
+        <h2 class="demand-title">Poste com lâmpada queimada</h2>
+        <p class="demand-meta">Rua das Acácias, 120 • 02/12/2026</p>
+        <div class="card-footer">
+          <span class="category-chip">Iluminação</span>
+          <span class="status-badge st-pending"><span aria-hidden="true">⏳</span> Pendente</span>
+        </div>
+      </article>
+
+      <article class="demand-card">
+        <h2 class="demand-title">Acúmulo de entulho na calçada</h2>
+        <p class="demand-meta">Av. Central, esquina com Rua 4 • 30/11/2026</p>
+        <div class="card-footer">
+          <span class="category-chip">Resíduos</span>
+          <span class="status-badge st-progress"><span aria-hidden="true">🔎</span> Em Análise</span>
+        </div>
+      </article>
+
+      <article class="demand-card">
+        <h2 class="demand-title">Buraco no asfalto próximo à escola</h2>
+        <p class="demand-meta">Rua Ipê Amarelo, 45 • 25/11/2026</p>
+        <div class="card-footer">
+          <span class="category-chip">Vias / Buracos</span>
+          <span class="status-badge st-done"><span aria-hidden="true">✔</span> Concluído</span>
+        </div>
+      </article>
+    </div>
+  </section>
+
+  <!-- TELA 2: EXECUÇÃO DA FUNCIONALIDADE CENTRAL -->
+  <section class="phone-frame" aria-label="Tela 2 - Registro e Gestão de Estado">
+    <div class="screen-tag">Tela 2 • Registro e Gestão de Estado</div>
+    <header class="app-header">
+      <div class="header-left">
+        <button type="button" class="btn btn-back">← Voltar</button>
+        <h2>Nova Demanda</h2>
+      </div>
+    </header>
+    <div class="screen-body">
+      <p class="hint-text">Campos com <span class="req-mark">*</span> são obrigatórios.</p>
+
+      <div class="field-group">
+        <label for="t2-titulo">Título do problema <span class="req-mark">*</span></label>
+        <input id="t2-titulo" type="text" value="Vazamento de água na calçada" />
+      </div>
+
+      <div class="field-group">
+        <label for="t2-cat">Categoria <span class="req-mark">*</span></label>
+        <select id="t2-cat">
+          <option selected>Saneamento / Água</option>
+          <option>Iluminação</option>
+          <option>Resíduos</option>
+          <option>Vias / Buracos</option>
+        </select>
+      </div>
+
+      <div class="field-group">
+        <label for="t2-local">Endereço ou ponto de referência <span class="req-mark">*</span></label>
+        <input id="t2-local" type="text" value="Rua das Oliveiras, em frente ao nº 88" />
+      </div>
+
+      <div class="field-group">
+        <label for="t2-desc">Descrição detalhada</label>
+        <textarea id="t2-desc">Água limpa escorrendo continuamente desde ontem à tarde.</textarea>
+      </div>
+
+      <button type="button" class="btn btn-primary">Enviar Solicitação</button>
+      <button type="button" class="btn btn-secondary">Cancelar</button>
+
+      <div class="admin-box">
+        <p class="admin-box-title">Gestão de Status (Perfil Líder Autenticado)</p>
+        <div class="field-group">
+          <label for="t2-status">Novo status da demanda #104</label>
+          <select id="t2-status">
+            <option>Pendente</option>
+            <option selected>Em Análise</option>
+            <option>Concluído</option>
+          </select>
+        </div>
+        <button type="button" class="btn btn-secondary">Salvar Novo Status</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- TELA 3: ALERTAS, VALIDAÇÕES E RESULTADOS -->
+  <section class="phone-frame" aria-label="Tela 3 - Alertas e Resultados">
+    <div class="screen-tag">Tela 3 • Alertas, Validações e Resultados</div>
+    <header class="app-header">
+      <h2>Status e Resultados</h2>
+      <button type="button" class="btn btn-header">Início</button>
+    </header>
+    <div class="screen-body">
+      <div class="alert-box alert-ok" role="status">
+        <p class="alert-title"><span aria-hidden="true">✔</span> Solicitação registrada com sucesso!</p>
+        <p class="alert-desc">A demanda entrou na lista com status Pendente para acompanhamento da comunidade.</p>
+      </div>
+
+      <div class="alert-box alert-err" role="alert">
+        <p class="alert-title"><span aria-hidden="true">⚠</span> Campo obrigatório não preenchido</p>
+        <p class="alert-desc">Informe o campo "Endereço ou ponto de referência" para concluir o registro.</p>
+      </div>
+
+      <div class="summary-strip" aria-label="Resumo de demandas">
+        <div class="summary-item">
+          <span class="summary-num">12</span>
+          <span class="summary-lbl">Pendentes</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-num">5</span>
+          <span class="summary-lbl">Em Análise</span>
+        </div>
+        <div class="summary-item">
+          <span class="summary-num">18</span>
+          <span class="summary-lbl">Concluídas</span>
+        </div>
+      </div>
+
+      <article class="demand-card">
+        <h3 class="demand-title">Vazamento de água na calçada</h3>
+        <p class="demand-meta">Rua das Oliveiras, frente ao nº 88 • 04/12/2026</p>
+        <div class="card-footer">
+          <span class="category-chip">Saneamento / Água</span>
+          <span class="status-badge st-pending"><span aria-hidden="true">⏳</span> Pendente</span>
+        </div>
+      </article>
+
+      <button type="button" class="btn btn-primary">Ver Lista Completa de Demandas</button>
+    </div>
+  </section>
+
+</body>
+</html>
