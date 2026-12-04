@@ -1,0 +1,22 @@
+name: CI MVP
+
+on:
+  push:
+    branches: [ "main", "revisao-mvp" ]
+  pull_request:
+    branches: [ "main" ]
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout do codigo
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Executar testes automatizados e cobertura
+        run: node --test --experimental-test-coverage test/mvp.test.mjs
